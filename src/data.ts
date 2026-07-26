@@ -462,7 +462,7 @@ export const FOUNDERS: Founder[] = [
     credentials: 'The Emotional Heart & Guardian of Purity',
     description: 'Renuka is the guiding compass who defines our "Mother’s Standard". Having spent decades preparing pure spice blends for her own family, she ensures that no packet leaving our sterile facility contains anything she wouldn\'t feed her grandchildren. Her rigorous standards of absolute purity, zero artificial colors, and natural textures define the soul of MSR Aroma.',
     quote: '"My kitchen was built on trust, safety, and health. I started MSR Aroma to bring that very same mother\'s standard of purity and hygiene to every dining table across India."',
-    image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=800&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/WhatsApp%20Image%202026-07-26%20at%2010.03.40%20PM.jpeg'
   },
   {
     name: 'M. Shravan Kumar',
@@ -470,7 +470,7 @@ export const FOUNDERS: Founder[] = [
     credentials: 'B.Sc Agriculture | Agronomist',
     description: 'With a deep educational foundation in Agricultural Science, Shravan bridges the gap between traditional Indian farming and modern agricultural engineering. He manages our exclusive farmer-direct sourcing network in Telangana, ensuring that crops are grown sustainably, harvested at peak maturity, and tested rigorously for biochemical properties directly on the soil levels.',
     quote: '"Purity isn\'t created in a factory. It is grown on healthy, chemical-free soils. By partnering directly with farmers, we ensure our seeds are premium, resilient, and scientifically monitored."',
-    image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/WhatsApp%20Image%202026-07-26%20at%2010.03.39%20PM.jpeg'
   },
   {
     name: 'Tharun Reddy',

@@ -43,6 +43,11 @@ import {
 
 import { Product, CartItem } from './types';
 import { PRODUCTS } from './data';
+import { 
+  subscribeToProducts, 
+  saveProductToFirestore, 
+  deleteProductFromFirestore 
+} from './firebase';
 
 import AnnouncementBar from './components/AnnouncementBar';
 import Navbar from './components/Navbar';
@@ -60,8 +65,84 @@ import DistributorEnquiry from './components/DistributorEnquiry';
 import TestimonialsSection from './components/TestimonialsSection';
 import FloatingMenu from './components/FloatingMenu';
 import FAQsSection from './components/FAQsSection';
+import AdminPanel from './components/AdminPanel';
 
 export default function App() {
+  // Products list loaded from Firestore with fallback to default PRODUCTS
+  const [productsList, setProductsList] = useState<Product[]>([]);
+
+  // Subscribe to real-time products list from Firestore and seed if empty
+  useEffect(() => {
+    const unsubscribe = subscribeToProducts((loadedProducts) => {
+      if (loadedProducts.length === 0) {
+        console.log("Firestore products collection is empty. Seeding with initial products...");
+        const migrated = PRODUCTS.map((p) => {
+          const has500g = p.weightOptions.includes('500g');
+          if (!has500g) {
+            const basePrice = p.pricesByWeight['100g'] || p.pricesByWeight[p.weightOptions[0]] || 80;
+            const newWeightOptions = [...p.weightOptions, '500g'];
+            const newPrices = {
+              ...p.pricesByWeight,
+              '500g': Math.round(basePrice * 4.5)
+            };
+            return {
+              ...p,
+              weightOptions: newWeightOptions,
+              pricesByWeight: newPrices
+            };
+          }
+          return p;
+        });
+
+        // Save each product to Firestore
+        migrated.forEach((product) => {
+          saveProductToFirestore(product).catch((err) => {
+            console.error("Error seeding product:", err);
+          });
+        });
+      } else {
+        setProductsList(loadedProducts);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const handleUpdateProducts = async (newProducts: Product[]) => {
+    setProductsList(newProducts);
+    try {
+      const currentIds = new Set(newProducts.map(p => p.id));
+      const deletedProducts = productsList.filter(p => !currentIds.has(p.id));
+
+      for (const p of newProducts) {
+        await saveProductToFirestore(p);
+      }
+
+      for (const p of deletedProducts) {
+        await deleteProductFromFirestore(p.id);
+      }
+    } catch (e) {
+      console.error("Error updating products in Firestore:", e);
+    }
+  };
+
+  // Admin View state detection based on routing path or hash
+  const [isAdminView, setIsAdminView] = useState(() => {
+    return window.location.pathname === '/admin' || window.location.hash === '#admin' || window.location.hash === '#/admin';
+  });
+
+  useEffect(() => {
+    const handleLocationChange = () => {
+      setIsAdminView(window.location.pathname === '/admin' || window.location.hash === '#admin' || window.location.hash === '#/admin');
+    };
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
+  }, []);
+
   // Cart & Commerce States
   const [cart, setCart] = useState<CartItem[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<Product[]>([]);
@@ -144,7 +225,7 @@ export default function App() {
   const grandTotal = subtotal - discountAmount + deliveryCharge;
 
   // Filter products based on search and category tabs
-  const filteredProducts = PRODUCTS.filter((product) => {
+  const filteredProducts = productsList.filter((product) => {
     const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
     const matchesSearch =
       product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -185,6 +266,20 @@ export default function App() {
     }, 4000);
   };
 
+  if (isAdminView) {
+    return (
+      <AdminPanel 
+        products={productsList} 
+        onUpdateProducts={handleUpdateProducts} 
+        onBackToStore={() => {
+          setIsAdminView(false);
+          window.history.pushState({}, '', '/');
+          window.location.hash = '';
+        }} 
+      />
+    );
+  }
+
   return (
     <div className="relative min-h-screen text-[#1B1B1B] bg-[#F8F8F4] overflow-x-hidden selection:bg-[#B71C1C] selection:text-white">
       
@@ -205,156 +300,278 @@ export default function App() {
       </header>
 
       {/* 3. CINEMATIC HERO SECTION */}
-      <section
-        id="home"
-        className="relative min-h-screen bg-[#F8F8F4] flex items-center justify-center pt-36 pb-24 overflow-hidden border-b border-neutral-200/50"
-      >
-        {/* Subtle background texture or lines */}
-        <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay">
-          <div className="absolute inset-0 bg-[radial-gradient(#1B1B1B_1px,transparent_1px)] [background-size:16px_16px]"></div>
-        </div>
+      {(() => {
+        const turmericProduct = productsList.find(p => p.id === 'premium-turmeric') || productsList[0];
+        const chilliProduct = productsList.find(p => p.id === 'telangana-chilli') || productsList[1];
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            
-            {/* Left side column (col-span-7) */}
-            <div className="lg:col-span-7 flex flex-col items-start text-left relative pl-0 xl:pl-10">
-              
-              {/* Vertical floating accent text on the far left (hidden on mobile and smaller desktop) */}
-              <div className="hidden xl:flex absolute left-[-40px] top-1/2 -translate-y-1/2 -rotate-90 origin-left whitespace-nowrap items-center gap-2 text-[9px] font-bold tracking-[0.4em] text-neutral-400 select-none">
-                <span>AUTHENTICITY</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#B71C1C]"></span>
-                <span>PURITY</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#234D20]"></span>
-                <span>SCIENCE</span>
-              </div>
-
-              {/* Tag/Badge */}
-              <div className="inline-flex items-center gap-2 bg-white/80 border border-[#B71C1C]/20 px-3.5 py-1 mb-6 rounded-full text-[#B71C1C] text-[10px] font-extrabold uppercase tracking-widest shadow-sm backdrop-blur-xs">
-                <Sparkles size={12} className="text-[#E0A106]" />
-                <span>MSR AROMA • 100% Purity Verified</span>
-              </div>
-
-              {/* Main Headline */}
-              <h1 className="text-4xl sm:text-6xl lg:text-[76px] xl:text-[84px] font-display leading-[1.05] lg:leading-[0.9] text-[#1B1B1B] mb-6 font-bold tracking-tight">
-                Purity <span className="italic font-light text-[#B71C1C] font-display">You Can</span> <br className="hidden sm:inline" />
-                Taste. <span className="font-light text-3xl sm:text-5xl lg:text-5xl xl:text-6xl block sm:inline mt-2 sm:mt-0 text-neutral-800">Science You Trust.</span>
-              </h1>
-
-              {/* Quote/Description Border block */}
-              <div className="max-w-lg text-xs sm:text-sm leading-relaxed text-neutral-600 mb-8 border-l-2 border-[#E0A106] pl-6 italic font-medium">
-                "Every spoon of MSR Aroma spices is sourced directly from certified Telangana farms, processed with professional agricultural expertise, and low-temperature ground to preserve 100% of the natural volatile oils and essential curcumin. Zero adulterants. Safe for healthy families."
-              </div>
-
-              {/* CTA Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-                <a
-                  href="#products"
-                  className="bg-[#1B1B1B] text-white px-8 py-3.5 text-xs uppercase tracking-widest font-extrabold hover:bg-[#B71C1C] transition-all duration-500 shadow-md text-center border border-[#1B1B1B]"
-                >
-                  Shop Our Collection
-                </a>
-                <a
-                  href="#story"
-                  className="border border-[#1B1B1B]/20 bg-[#FFFFFF]/60 hover:bg-[#FFFFFF] px-8 py-3.5 text-xs uppercase tracking-widest font-bold text-[#1B1B1B] transition-all duration-300 text-center"
-                >
-                  Discover Our Story
-                </a>
-              </div>
-
-              {/* Minimalist scroll indicator */}
-              <div className="hidden lg:flex items-center gap-3 mt-12 text-[10px] text-neutral-400 uppercase tracking-widest font-bold">
-                <div className="w-4 h-6 border border-neutral-300 rounded-full flex justify-center p-0.5">
-                  <div className="w-0.5 h-1.5 bg-[#B71C1C] rounded-full animate-bounce"></div>
-                </div>
-                <span>Scroll to explore</span>
-              </div>
-
+        return (
+          <section
+            id="home"
+            className="relative min-h-screen bg-[#F8F8F4] flex flex-col justify-center pt-36 pb-16 overflow-hidden border-b border-neutral-200/50"
+          >
+            {/* Real background image requested by user */}
+            <div className="absolute inset-0 z-0 overflow-hidden">
+              <img 
+                src="https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/WhatsApp%20Image%202026-07-26%20at%209.59.26%20PM.jpeg"
+                alt="MSR Aroma Pure Spices Field Background"
+                className="w-full h-full object-cover opacity-40 transform scale-105 pointer-events-none select-none filter saturate-[85%]"
+                referrerPolicy="no-referrer"
+              />
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#F8F8F4]/95 via-[#F8F8F4]/80 to-[#F8F8F4]/30"></div>
             </div>
 
-            {/* Right side column (col-span-5) */}
-            <div className="lg:col-span-5 flex flex-col gap-6 w-full px-0 sm:px-6 lg:px-0">
-              
-              {/* Featured Product Card */}
-              <div className="bg-white border border-neutral-200/60 p-6 shadow-xl relative overflow-hidden group">
-                {PRODUCTS[0] && PRODUCTS[0].badge && (
-                  <div className="absolute top-3 right-3 bg-[#B71C1C] text-white text-[8px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-sm">
-                    {PRODUCTS[0].badge}
-                  </div>
-                )}
+            {/* Subtle grid accent */}
+            <div className="absolute inset-0 opacity-[0.02] pointer-events-none mix-blend-overlay z-0">
+              <div className="absolute inset-0 bg-[radial-gradient(#1B1B1B_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            </div>
 
-                {PRODUCTS[0] && (
-                  <>
-                    <div className="flex gap-4 items-center mb-4">
-                      <div className="w-16 h-16 bg-[#F8F8F4] overflow-hidden border border-neutral-200 flex-shrink-0">
-                        <img 
-                          src={PRODUCTS[0].image} 
-                          alt={PRODUCTS[0].name}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                          referrerPolicy="no-referrer"
-                        />
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                {/* Left side column (col-span-7) */}
+                <div className="lg:col-span-7 flex flex-col items-start text-left relative pl-0 xl:pl-10">
+                  
+                  {/* Vertical floating accent text on the far left (hidden on mobile and smaller desktop) */}
+                  <div className="hidden xl:flex absolute left-[-40px] top-1/2 -translate-y-1/2 -rotate-90 origin-left whitespace-nowrap items-center gap-2 text-[9px] font-bold tracking-[0.4em] text-neutral-400 select-none">
+                    <span>AUTHENTICITY</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#B71C1C]"></span>
+                    <span>PURITY</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#234D20]"></span>
+                    <span>SCIENCE</span>
+                  </div>
+
+                  {/* Tag/Badge */}
+                  <div className="inline-flex items-center gap-2 bg-white/80 border border-[#B71C1C]/20 px-3.5 py-1 mb-6 rounded-full text-[#B71C1C] text-[10px] font-extrabold uppercase tracking-widest shadow-sm backdrop-blur-xs">
+                    <Sparkles size={12} className="text-[#E0A106]" />
+                    <span>MSR AROMA • 100% Purity Verified</span>
+                  </div>
+
+                  {/* Main Headline */}
+                  <h1 className="text-4xl sm:text-6xl lg:text-[76px] xl:text-[84px] font-display leading-[1.05] lg:leading-[0.9] text-[#1B1B1B] mb-6 font-bold tracking-tight">
+                    Purity <span className="italic font-light text-[#B71C1C] font-display">You Can</span> <br className="hidden sm:inline" />
+                    Taste. <span className="font-light text-3xl sm:text-5xl lg:text-5xl xl:text-6xl block sm:inline mt-2 sm:mt-0 text-neutral-800">Science You Trust.</span>
+                  </h1>
+
+                  {/* Quote/Description Border block */}
+                  <div className="max-w-lg text-xs sm:text-sm leading-relaxed text-neutral-600 mb-8 border-l-2 border-[#E0A106] pl-6 italic font-medium">
+                    "Every spoon of MSR Aroma spices is sourced directly from certified Telangana farms, processed with professional agricultural expertise, and low-temperature ground to preserve 100% of the natural volatile oils and essential curcumin. Zero adulterants. Safe for healthy families."
+                  </div>
+
+                  {/* CTA Action Buttons */}
+                  <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                    <a
+                      href="#products"
+                      className="bg-[#1B1B1B] text-white px-8 py-3.5 text-xs uppercase tracking-widest font-extrabold hover:bg-[#B71C1C] transition-all duration-500 shadow-md text-center border border-[#1B1B1B]"
+                    >
+                      Shop Our Collection
+                    </a>
+                    <a
+                      href="#story"
+                      className="border border-[#1B1B1B]/20 bg-[#FFFFFF]/60 hover:bg-[#FFFFFF] px-8 py-3.5 text-xs uppercase tracking-widest font-bold text-[#1B1B1B] transition-all duration-300 text-center"
+                    >
+                      Discover Our Story
+                    </a>
+                  </div>
+
+                  {/* Minimalist scroll indicator */}
+                  <div className="hidden lg:flex items-center gap-3 mt-12 text-[10px] text-neutral-400 uppercase tracking-widest font-bold">
+                    <div className="w-4 h-6 border border-neutral-300 rounded-full flex justify-center p-0.5">
+                      <div className="w-0.5 h-1.5 bg-[#B71C1C] rounded-full animate-bounce"></div>
+                    </div>
+                    <span>Scroll to explore</span>
+                  </div>
+
+                </div>
+
+                {/* Right side column (col-span-5) */}
+                <div className="lg:col-span-5 flex flex-col gap-5 w-full px-0 sm:px-6 lg:px-0">
+                  
+                  {/* Featured Masterpiece 1: Turmeric */}
+                  {turmericProduct && (
+                    <div className="bg-white/95 border border-neutral-200/60 p-4 shadow-md relative overflow-hidden group rounded-xl backdrop-blur-xs">
+                      {turmericProduct.badge && (
+                        <div className="absolute top-3 right-3 bg-[#B71C1C] text-white text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 shadow-xs">
+                          {turmericProduct.badge}
+                        </div>
+                      )}
+
+                      <div className="flex gap-4 items-center mb-2.5">
+                        <div className="w-14 h-14 bg-[#F8F8F4] overflow-hidden border border-neutral-200 rounded-lg flex-shrink-0">
+                          <img 
+                            src={turmericProduct.image} 
+                            alt={turmericProduct.name}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                        <div>
+                          <span className="text-[9px] uppercase tracking-widest text-[#B71C1C] font-extrabold block">Featured Masterpiece</span>
+                          <h3 className="font-display text-sm font-bold text-[#1B1B1B] line-clamp-1 leading-none">{turmericProduct.name}</h3>
+                          <p className="text-[10px] text-[#234D20] font-semibold mt-1">
+                            ₹{turmericProduct.pricesByWeight['250g'] || turmericProduct.pricesByWeight['100g']} / 250g
+                          </p>
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-neutral-500 leading-relaxed font-medium mb-3 line-clamp-1">
+                        {turmericProduct.description}
+                      </p>
+
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleViewProductDetails(turmericProduct)}
+                          className="flex-1 bg-[#1B1B1B] hover:bg-[#B71C1C] text-white text-[9px] uppercase tracking-widest font-extrabold py-2 transition-colors duration-300 text-center cursor-pointer rounded"
+                        >
+                          Specs
+                        </button>
+                        <button
+                          onClick={() => handleAddToCart(turmericProduct, turmericProduct.weightOptions.includes('250g') ? '250g' : turmericProduct.weightOptions[0], 1)}
+                          className="px-4 bg-[#234D20] hover:bg-[#1C3E19] text-white text-[9px] uppercase tracking-widest font-extrabold py-2 transition-colors duration-300 cursor-pointer rounded"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Featured Masterpiece 2: Chilli Powder (Requested Same as Haldi) */}
+                  {chilliProduct && (
+                    <div className="bg-white/95 border border-neutral-200/60 p-4 shadow-md relative overflow-hidden group rounded-xl backdrop-blur-xs">
+                      {chilliProduct.badge && (
+                        <div className="absolute top-3 right-3 bg-[#B71C1C] text-white text-[8px] font-bold uppercase tracking-widest px-2 py-0.5 shadow-xs">
+                          {chilliProduct.badge}
+                        </div>
+                      )}
+
+                      <div className="flex gap-4 items-center mb-2.5">
+                        <div className="w-14 h-14 bg-[#F8F8F4] overflow-hidden border border-neutral-200 rounded-lg flex-shrink-0">
+                          <img 
+                            src={chilliProduct.image} 
+                            alt={chilliProduct.name}
+                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                        <div>
+                          <span className="text-[9px] uppercase tracking-widest text-[#B71C1C] font-extrabold block">Featured Masterpiece</span>
+                          <h3 className="font-display text-sm font-bold text-[#1B1B1B] line-clamp-1 leading-none">{chilliProduct.name}</h3>
+                          <p className="text-[10px] text-[#234D20] font-semibold mt-1">
+                            ₹{chilliProduct.pricesByWeight['250g'] || chilliProduct.pricesByWeight['100g']} / 250g
+                          </p>
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-neutral-500 leading-relaxed font-medium mb-3 line-clamp-1">
+                        {chilliProduct.description}
+                      </p>
+
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleViewProductDetails(chilliProduct)}
+                          className="flex-1 bg-[#1B1B1B] hover:bg-[#B71C1C] text-white text-[9px] uppercase tracking-widest font-extrabold py-2 transition-colors duration-300 text-center cursor-pointer rounded"
+                        >
+                          Specs
+                        </button>
+                        <button
+                          onClick={() => handleAddToCart(chilliProduct, chilliProduct.weightOptions.includes('250g') ? '250g' : chilliProduct.weightOptions[0], 1)}
+                          className="px-4 bg-[#234D20] hover:bg-[#1C3E19] text-white text-[9px] uppercase tracking-widest font-extrabold py-2 transition-colors duration-300 cursor-pointer rounded"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Stats Block Grid */}
+                  <div className="grid grid-cols-2 gap-4">
+                    
+                    {/* Green Stat block */}
+                    <div className="bg-[#234D20]/95 text-[#F8F8F4] p-4 shadow-md relative flex flex-col justify-between rounded-xl">
+                      <div className="mb-2">
+                        <ShieldCheck size={16} className="text-[#E0A106]" />
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase tracking-widest text-[#B71C1C] font-extrabold block">Featured Masterpiece</span>
-                        <h3 className="font-display text-lg font-bold text-[#1B1B1B] line-clamp-1 leading-snug">{PRODUCTS[0].name}</h3>
-                        <p className="text-[10px] text-[#234D20] font-semibold mt-0.5">₹{PRODUCTS[0].pricesByWeight['250g']} / 250g</p>
+                        <span className="text-[9px] uppercase tracking-widest text-emerald-100/70 font-semibold block mb-0.5">Traceability</span>
+                        <h4 className="font-display text-xs font-semibold leading-tight">100% Sourced Directly From Telangana Farms</h4>
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-neutral-500 leading-relaxed font-medium mb-4 line-clamp-2">
-                      {PRODUCTS[0].description}
-                    </p>
-
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleViewProductDetails(PRODUCTS[0])}
-                        className="flex-1 bg-[#1B1B1B] hover:bg-[#B71C1C] text-white text-[9px] uppercase tracking-widest font-extrabold py-2.5 transition-colors duration-300 text-center cursor-pointer"
-                      >
-                        View Scientific Specs
-                      </button>
-                      <button
-                        onClick={() => handleAddToCart(PRODUCTS[0], '250g', 1)}
-                        className="px-4 bg-[#234D20] hover:bg-[#1C3E19] text-white text-[9px] uppercase tracking-widest font-extrabold py-2.5 transition-colors duration-300 cursor-pointer"
-                      >
-                        Add
-                      </button>
+                    {/* Gold/White Border Stat block */}
+                    <div className="bg-white/95 border-b-2 border-[#E0A106] p-4 shadow-md relative flex flex-col justify-between rounded-xl">
+                      <div className="mb-2">
+                        <Sparkles size={16} className="text-[#E0A106]" />
+                      </div>
+                      <div>
+                        <span className="text-[9px] uppercase tracking-widest text-neutral-400 font-semibold block mb-0.5">Bio-Active</span>
+                        <h4 className="font-display text-xs font-semibold text-[#1B1B1B] leading-tight">Rich Volatile Oils & High Curcumin</h4>
+                      </div>
                     </div>
-                  </>
-                )}
-              </div>
 
-              {/* Stats Block Grid */}
-              <div className="grid grid-cols-2 gap-4">
-                
-                {/* Green Stat block */}
-                <div className="bg-[#234D20] text-[#F8F8F4] p-5 shadow-lg relative flex flex-col justify-between">
-                  <div className="mb-4">
-                    <ShieldCheck size={18} className="text-[#E0A106]" />
                   </div>
-                  <div>
-                    <span className="text-[10px] uppercase tracking-widest text-emerald-100/70 font-semibold block mb-1">Traceability</span>
-                    <h4 className="font-display text-sm font-semibold leading-tight">100% Sourced Directly From Telangana Farms</h4>
-                  </div>
-                </div>
 
-                {/* Gold/White Border Stat block */}
-                <div className="bg-white border-b-2 border-[#E0A106] p-5 shadow-lg relative flex flex-col justify-between">
-                  <div className="mb-4">
-                    <Sparkles size={18} className="text-[#E0A106]" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] uppercase tracking-widest text-neutral-400 font-semibold block mb-1">Bio-Active</span>
-                    <h4 className="font-display text-sm font-semibold text-[#1B1B1B] leading-tight">Rich Volatile Oils & High Curcumin</h4>
-                  </div>
                 </div>
 
               </div>
-
             </div>
 
-          </div>
-        </div>
-      </section>
+            {/* Continuous Infinite Scrolling Partner logos (Requested beneath Traceability & Bio-Active block) */}
+            <div className="mt-16 border-t border-b border-neutral-200/50 py-5 overflow-hidden relative bg-white/60 backdrop-blur-xs">
+              <style>{`
+                @keyframes scrollMarquee {
+                  0% { transform: translateX(0); }
+                  100% { transform: translateX(-50%); }
+                }
+                .animate-scroll-marquee {
+                  animation: scrollMarquee 22s linear infinite;
+                }
+              `}</style>
+              <div className="max-w-7xl mx-auto px-4 mb-2.5">
+                <span className="text-[9px] font-extrabold uppercase tracking-[0.25em] text-neutral-400 block text-center">
+                  Available Across Major Quick Commerce & E-Commerce Platforms
+                </span>
+              </div>
+              
+              <div className="relative w-full flex overflow-x-hidden">
+                {/* Mask overlays for elegant fading on edges */}
+                <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#F8F8F4] to-transparent z-10 pointer-events-none" />
+                <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#F8F8F4] to-transparent z-10 pointer-events-none" />
+
+                <div className="animate-scroll-marquee flex whitespace-nowrap gap-16 py-1 items-center">
+                  {[...Array(3)].map((_, loopIdx) => (
+                    <React.Fragment key={loopIdx}>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#E0A106]"></span>
+                        <span>ZEPTO</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
+                        <span className="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                        <span>BLINKIT</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
+                        <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                        <span>SWIGGY INSTAMART</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                        <span>BIGBASKET</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
+                        <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                        <span>AMAZON</span>
+                      </div>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
+                        <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <span>JIOMART</span>
+                      </div>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+          </section>
+        );
+      })()}
 
       {/* 4. BRAND STORY SECTION (Our Story & Founders & Farmers) */}
       <FoundersSection />
@@ -488,7 +705,7 @@ export default function App() {
             <div className="flex justify-start md:justify-end">
               <button
                 onClick={() => {
-                  const item = PRODUCTS.find((p) => p.id === 'premium-turmeric');
+                  const item = productsList.find((p) => p.id === 'premium-turmeric');
                   if (item) handleViewProductDetails(item);
                 }}
                 className="px-4 py-2 bg-[#234D20] hover:bg-[#1a3817] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow transition-colors"
@@ -772,7 +989,7 @@ export default function App() {
                       <Phone size={14} className="text-[#234D20]" /> +91 83418 91704 (CEO Shravan Kumar)
                     </span>
                     <span className="flex items-center gap-2">
-                      <Phone size={14} className="text-[#234D20]" /> +91 83411 63205 (COO Tharun Reddy)
+                      <Phone size={14} className="text-[#234D20]" /> +91 83411 63205 (Company Helpline)
                     </span>
                   </p>
                 </div>
@@ -997,15 +1214,7 @@ export default function App() {
         </div>
       </footer>
 
-      {/* 20. MOBILE STICKY CTA BUTTON (Shop Now) */}
-      <div className="md:hidden fixed bottom-4 left-4 right-4 z-30">
-        <a
-          href="#products"
-          className="w-full py-3.5 bg-[#B71C1C] text-white font-extrabold text-xs uppercase tracking-widest rounded-xl shadow-2xl flex items-center justify-center gap-2 border border-white/20 active:scale-95 transition-transform"
-        >
-          <ShoppingBag size={14} /> Shop Premium Collection
-        </a>
-      </div>
+
 
       {/* 21. PROFESSIONAL EXPANDABLE FLOATING MENU */}
       <FloatingMenu />

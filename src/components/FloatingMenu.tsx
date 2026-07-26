@@ -23,7 +23,7 @@ export default function FloatingMenu() {
       label: 'WhatsApp Chat',
       icon: <MessageSquare size={18} />,
       color: 'bg-[#25D366] text-white hover:bg-[#20ba5a]',
-      href: 'https://wa.me/918341891704?text=Hello%20MSR%20Aroma%20Private%20Limited!%20I%20am%20interested%20in%20learning%20more%20about%20your%20scientifically%20pure%20and%20additive-free%20spices.',
+      href: 'https://wa.me/918341163205?text=Hello%20MSR%20Aroma%20Private%20Limited!%20I%20am%20interested%20in%20learning%20more%20about%20your%20scientifically%20pure%20and%20additive-free%20spices.',
       target: '_blank',
     },
     {
@@ -31,7 +31,7 @@ export default function FloatingMenu() {
       label: 'Call Helpline',
       icon: <Phone size={18} />,
       color: 'bg-blue-600 text-white hover:bg-blue-700',
-      href: 'tel:+918341891704',
+      href: 'tel:+918341163205',
     },
     {
       id: 'bulk',

@@ -6,7 +6,7 @@
 export interface Product {
   id: string;
   name: string;
-  category: 'Spices' | 'Masalas';
+  category: string;
   weightOptions: string[]; // e.g., ["100g", "250g", "500g"]
   pricesByWeight: Record<string, number>; // e.g., {"100g": 85, "250g": 195}
   description: string;

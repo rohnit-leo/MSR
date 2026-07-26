@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, Download, CheckCircle, FileText, Loader2, Award } from 'lucide-react';
+import { addEnquiryToFirestore } from '../firebase';
 
 export default function DistributorEnquiry() {
   const [formData, setFormData] = useState({
@@ -26,6 +27,17 @@ export default function DistributorEnquiry() {
       alert('Please fill out all mandatory fields.');
       return;
     }
+
+    // Save distributor enquiry to Firestore in real-time
+    try {
+      addEnquiryToFirestore({
+        ...formData,
+        date: new Date().toLocaleString()
+      });
+    } catch (err) {
+      console.error('Error saving distributor enquiry to Firestore:', err);
+    }
+
     setIsSubmitted(true);
     setTimeout(() => {
       setIsSubmitted(false);

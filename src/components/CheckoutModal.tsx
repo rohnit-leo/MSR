@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { X, Send, CreditCard, ShieldCheck, HelpCircle } from 'lucide-react';
 import { CartItem } from '../types';
+import { addOrderToFirestore } from '../firebase';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -130,9 +131,49 @@ export default function CheckoutModal({
 
     message += `\nThank you for choosing MSR Aroma's scientifically pure spices to protect your family's health!`;
 
+    // Save to Firestore and local storage for real-time tracking in Admin Panel
+    const orderId = 'MSR-' + Math.floor(100000 + Math.random() * 900000);
+    const newOrder = {
+      id: orderId,
+      customerName: formData.fullName,
+      customerPhone: formData.phone,
+      customerEmail: formData.email,
+      customerAddress: `${formData.houseNumber}, ${formData.street}, ${formData.area}, ${formData.city}, ${formData.district}, ${formData.state} - ${formData.pincode}`,
+      items: cartItems.map(item => ({
+        productId: item.product.id,
+        productName: item.product.name,
+        weight: item.selectedWeight,
+        quantity: item.quantity,
+        price: item.product.pricesByWeight[item.selectedWeight] || 0
+      })),
+      subtotal,
+      discountAmount,
+      deliveryCharge,
+      grandTotal,
+      paymentMethod: formData.paymentMethod,
+      status: 'Pending' as const,
+      date: `${orderDate} ${orderTime}`,
+      timestamp: new Date().toISOString()
+    };
+
+    try {
+      addOrderToFirestore(newOrder);
+    } catch (e) {
+      console.error('Error saving order to Firestore', e);
+    }
+
+    try {
+      const existingOrdersStr = localStorage.getItem('msr_aroma_orders');
+      const existingOrders = existingOrdersStr ? JSON.parse(existingOrdersStr) : [];
+      existingOrders.unshift(newOrder);
+      localStorage.setItem('msr_aroma_orders', JSON.stringify(existingOrders));
+    } catch (e) {
+      console.error('Error saving order to local storage', e);
+    }
+
     // Encode URL and trigger browser routing
     const encodedMessage = encodeURIComponent(message);
-    const whatsappURL = `https://wa.me/918341891704?text=${encodedMessage}`;
+    const whatsappURL = `https://wa.me/918341163205?text=${encodedMessage}`;
 
     // Open WhatsApp
     window.open(whatsappURL, '_blank');
