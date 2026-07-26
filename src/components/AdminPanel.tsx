@@ -73,9 +73,7 @@ interface AdminOrder {
 }
 
 export default function AdminPanel({ products, onUpdateProducts, onBackToStore }: AdminPanelProps) {
-  const [isLoggedIn, setIsLoggedIn] = useState(() => {
-    return sessionStorage.getItem('msr_aroma_admin_logged_in') === 'true';
-  });
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
   const [passcode, setPasscode] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [loginError, setLoginError] = useState('');
