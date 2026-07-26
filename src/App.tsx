@@ -126,14 +126,22 @@ export default function App() {
     }
   };
 
-  // Admin View state detection based on routing path or hash
+  // Admin View state detection based on routing path, hash or query params
   const [isAdminView, setIsAdminView] = useState(() => {
-    return window.location.pathname === '/admin' || window.location.hash === '#admin' || window.location.hash === '#/admin';
+    return window.location.pathname === '/admin' || 
+           window.location.hash === '#admin' || 
+           window.location.hash === '#/admin' ||
+           window.location.search.includes('admin=true');
   });
 
   useEffect(() => {
     const handleLocationChange = () => {
-      setIsAdminView(window.location.pathname === '/admin' || window.location.hash === '#admin' || window.location.hash === '#/admin');
+      setIsAdminView(
+        window.location.pathname === '/admin' || 
+        window.location.hash === '#admin' || 
+        window.location.hash === '#/admin' ||
+        window.location.search.includes('admin=true')
+      );
     };
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
@@ -314,10 +322,10 @@ export default function App() {
               <img 
                 src="https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/WhatsApp%20Image%202026-07-26%20at%209.59.26%20PM.jpeg"
                 alt="MSR Aroma Pure Spices Field Background"
-                className="w-full h-full object-cover opacity-40 transform scale-105 pointer-events-none select-none filter saturate-[85%]"
+                className="w-full h-full object-cover opacity-15 transform scale-105 pointer-events-none select-none filter saturate-[80%]"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute inset-0 bg-gradient-to-tr from-[#F8F8F4]/95 via-[#F8F8F4]/80 to-[#F8F8F4]/30"></div>
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#F8F8F4]/98 via-[#F8F8F4]/92 to-[#F8F8F4]/40"></div>
             </div>
 
             {/* Subtle grid accent */}
