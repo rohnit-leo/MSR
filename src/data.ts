@@ -7,36 +7,6 @@ import { Product, Founder, Testimonial, Recipe, BlogPost, TimelineEvent, Process
 
 export const PRODUCTS: Product[] = [
   {
-    id: 'telangana-chilli',
-    name: 'Premium Telangana Chilli Powder',
-    category: 'Spices',
-    weightOptions: ['100g', '250g', '500g'],
-    pricesByWeight: {
-      '100g': 85,
-      '250g': 195,
-      '500g': 375,
-    },
-    description: 'Sourced from the heart of Telangana, this premium chilli powder is processed from selected high-capsaicin chillies. Sun-dried under hygienic conditions and scientifically milled to retain its high natural oils, vibrant deep-red color, and intense heat without any artificial dyes.',
-    benefits: [
-      'High capsaicin content triggers metabolism and aids digestion',
-      'Naturally rich in Vitamin C, promoting cell health and immunity',
-      'Vibrant red color achieved naturally without harmful Sudan dyes',
-      'Aromatic oils preserved via advanced low-temperature grinding'
-    ],
-    ingredients: ['100% Pure Premium Telangana Red Chillies'],
-    storageInstructions: 'Store in a cool, dry, airtight container away from direct sunlight and moisture to maintain natural pungency and color.',
-    nutritionalInfo: {
-      energy: '394 kcal',
-      carbohydrates: '51.3g',
-      protein: '13.4g',
-      fat: '14.8g',
-      sodium: '31mg'
-    },
-    packagingDetails: '3-layer food-grade nitrogen-flushed metallic pouch to lock in color, heat, and freshness for up to 12 months.',
-    badge: 'Telangana Signature',
-    image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80'
-  },
-  {
     id: 'premium-turmeric',
     name: 'High-Curcumin Premium Turmeric Powder',
     category: 'Spices',
@@ -64,16 +34,47 @@ export const PRODUCTS: Product[] = [
     },
     packagingDetails: 'Aesthetic light-shielding premium metallic barrier zip-lock pouch to preserve biochemical activity.',
     badge: 'High Curcumin (5%+)',
-    image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=800&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2834.PNG'
+  },
+  {
+    id: 'telangana-chilli',
+    name: 'Premium Telangana Chilli Powder',
+    category: 'Spices',
+    weightOptions: ['100g', '250g', '500g'],
+    pricesByWeight: {
+      '100g': 85,
+      '250g': 195,
+      '500g': 375,
+    },
+    description: 'Sourced from the heart of Telangana, this premium chilli powder is processed from selected high-capsaicin chillies. Sun-dried under hygienic conditions and scientifically milled to retain its high natural oils, vibrant deep-red color, and intense heat without any artificial dyes.',
+    benefits: [
+      'High capsaicin content triggers metabolism and aids digestion',
+      'Naturally rich in Vitamin C, promoting cell health and immunity',
+      'Vibrant red color achieved naturally without harmful Sudan dyes',
+      'Aromatic oils preserved via advanced low-temperature grinding'
+    ],
+    ingredients: ['100% Pure Premium Telangana Red Chillies'],
+    storageInstructions: 'Store in a cool, dry, airtight container away from direct sunlight and moisture to maintain natural pungency and color.',
+    nutritionalInfo: {
+      energy: '394 kcal',
+      carbohydrates: '51.3g',
+      protein: '13.4g',
+      fat: '14.8g',
+      sodium: '31mg'
+    },
+    packagingDetails: '3-layer food-grade nitrogen-flushed metallic pouch to lock in color, heat, and freshness for up to 12 months.',
+    badge: 'Telangana Signature',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2835.PNG'
   },
   {
     id: 'coriander-powder',
     name: 'Aromatic Coriander Powder',
     category: 'Spices',
-    weightOptions: ['100g', '250g'],
+    weightOptions: ['100g', '250g', '500g'],
     pricesByWeight: {
       '100g': 55,
       '250g': 125,
+      '500g': 240,
     },
     description: 'Made from select, plump coriander seeds of high essential oil content, freshly crushed to release a soothing citrusy and earthy aroma. Meticulously cleaned, cool-ground, and packed under sterile conditions to elevate your everyday culinary experience.',
     benefits: [
@@ -93,15 +94,84 @@ export const PRODUCTS: Product[] = [
     },
     packagingDetails: 'Hygienically packed premium foil pouch that completely blocks air and moisture ingress.',
     badge: 'Freshly Ground',
-    image: 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=800&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2836.PNG'
+  },
+  {
+    id: 'jeera-powder',
+    name: 'Scientific Jeera (Cumin) Powder Sachet',
+    category: 'Masalas',
+    weightOptions: ['12g', '100g'],
+    pricesByWeight: {
+      '12g': 10,
+      '100g': 80,
+    },
+    description: 'Finest cumin seeds, cleaned through state-of-the-art gravity separators and roasted at an exact thermal profile to trigger essential oil release without scorching. Ground with low-temperature technology to deliver unmatched digestive efficacy and an intensely earthy, smoky flavor.',
+    benefits: [
+      'High concentration of thymol which stimulates pancreatic enzymes',
+      'Sifted through triple-gravity separators for absolute grit-free purity',
+      'Smoky, nutty aroma that enhances both Indian curries and buttermilk',
+      'Packed under rigid quality control to prevent moisture absorption'
+    ],
+    ingredients: ['100% Roasted Pure Cumin Seeds'],
+    storageInstructions: 'Store in a cool dry space. Consume immediately upon opening for maximum sensory impact.',
+    nutritionalInfo: {
+      energy: '375 kcal',
+      carbohydrates: '44.2g',
+      protein: '17.8g',
+      fat: '22.3g',
+      sodium: '168mg'
+    },
+    packagingDetails: 'Premium quality laminate foil pocket guarding against aroma decay and relative humidity.',
+    badge: 'Perfect Roast',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2837.PNG'
+  },
+  {
+    id: 'garam-masala',
+    name: 'Royal Garam Masala Sachet',
+    category: 'Masalas',
+    weightOptions: ['12g', '100g'],
+    pricesByWeight: {
+      '12g': 10,
+      '100g': 95,
+    },
+    description: 'A royal blend of warm spices. We do not use fillers like stone flower or heavy starches. Our Royal Garam Masala is a highly concentrated blend of costly, high-grade spices like green cardamom, cloves, cinnamon, and black pepper, roasted gently and crushed with cold-milling technology.',
+    benefits: [
+      'Highly concentrated: a small pinch delivers deep, complex warmth',
+      'Contains zero cheap fillers, artificial colors, or MSG',
+      'Stimulates digestive fire (Agni) naturally and boosts nutrient assimilation',
+      'Single-use freshness protection'
+    ],
+    ingredients: [
+      'Black Pepper',
+      'Cumin',
+      'Cardamom',
+      'Cloves',
+      'Cinnamon',
+      'Mace',
+      'Nutmeg',
+      'Star Anise',
+      'Dry Ginger'
+    ],
+    storageInstructions: 'Keep in a dry place. Use immediately or store in a tiny tightly sealed spice bottle.',
+    nutritionalInfo: {
+      energy: '412 kcal',
+      carbohydrates: '46.1g',
+      protein: '12.8g',
+      fat: '19.4g',
+      sodium: '110mg'
+    },
+    packagingDetails: 'Nitrogen-sealed thick foil sachet to preserve premium sweet and savory essential wood notes.',
+    badge: 'Royal Blend',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2838.PNG'
   },
   {
     id: 'chicken-masala',
     name: 'Signature Chicken Masala Sachet',
     category: 'Masalas',
-    weightOptions: ['12g'],
+    weightOptions: ['12g', '100g'],
     pricesByWeight: {
       '12g': 10,
+      '100g': 85,
     },
     description: 'An exquisite heritage blend crafted with scientific precision to lock in the absolute best flavors of a traditional home kitchen. Balanced carefully with rich coriander, robust pepper, cinnamon, and cardamoms, this spice mix ensures a rich, thick, deeply satisfying gravy with high natural fragrance.',
     benefits: [
@@ -135,81 +205,16 @@ export const PRODUCTS: Product[] = [
     },
     packagingDetails: 'Sealed, nitrogen-flushed high-barrier single-use mini sachet for zero oxidation.',
     badge: 'Heritage Blend',
-    image: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'garam-masala',
-    name: 'Royal Garam Masala Sachet',
-    category: 'Masalas',
-    weightOptions: ['12g'],
-    pricesByWeight: {
-      '12g': 10,
-    },
-    description: 'A royal blend of warm spices. We do not use fillers like stone flower or heavy starches. Our Royal Garam Masala is a highly concentrated blend of costly, high-grade spices like green cardamom, cloves, cinnamon, and black pepper, roasted gently and crushed with cold-milling technology.',
-    benefits: [
-      'Highly concentrated: a small pinch delivers deep, complex warmth',
-      'Contains zero cheap fillers, artificial colors, or MSG',
-      'Stimulates digestive fire (Agni) naturally and boosts nutrient assimilation',
-      'Single-use freshness protection'
-    ],
-    ingredients: [
-      'Black Pepper',
-      'Cumin',
-      'Cardamom',
-      'Cloves',
-      'Cinnamon',
-      'Mace',
-      'Nutmeg',
-      'Star Anise',
-      'Dry Ginger'
-    ],
-    storageInstructions: 'Keep in a dry place. Use immediately or store in a tiny tightly sealed spice bottle.',
-    nutritionalInfo: {
-      energy: '412 kcal',
-      carbohydrates: '46.1g',
-      protein: '12.8g',
-      fat: '19.4g',
-      sodium: '110mg'
-    },
-    packagingDetails: 'Nitrogen-sealed thick foil sachet to preserve premium sweet and savory essential wood notes.',
-    badge: 'Royal Blend',
-    image: 'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'jeera-powder',
-    name: 'Scientific Jeera (Cumin) Powder Sachet',
-    category: 'Masalas',
-    weightOptions: ['12g'],
-    pricesByWeight: {
-      '12g': 10,
-    },
-    description: 'Finest cumin seeds, cleaned through state-of-the-art gravity separators and roasted at an exact thermal profile to trigger essential oil release without scorching. Ground with low-temperature technology to deliver unmatched digestive efficacy and an intensely earthy, smoky flavor.',
-    benefits: [
-      'High concentration of thymol which stimulates pancreatic enzymes',
-      'Sifted through triple-gravity separators for absolute grit-free purity',
-      'Smoky, nutty aroma that enhances both Indian curries and buttermilk',
-      'Packed under rigid quality control to prevent moisture absorption'
-    ],
-    ingredients: ['100% Roasted Pure Cumin Seeds'],
-    storageInstructions: 'Store in a cool dry space. Consume immediately upon opening for maximum sensory impact.',
-    nutritionalInfo: {
-      energy: '375 kcal',
-      carbohydrates: '44.2g',
-      protein: '17.8g',
-      fat: '22.3g',
-      sodium: '168mg'
-    },
-    packagingDetails: 'Premium quality laminate foil pocket guarding against aroma decay and relative humidity.',
-    badge: 'Perfect Roast',
-    image: 'https://images.unsplash.com/photo-1608797178974-15b35a61d121?auto=format&fit=crop&w=800&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2839.PNG'
   },
   {
     id: 'mutton-masala',
     name: 'Heritage Mutton Masala Sachet',
     category: 'Masalas',
-    weightOptions: ['12g'],
+    weightOptions: ['12g', '100g'],
     pricesByWeight: {
       '12g': 10,
+      '100g': 90,
     },
     description: 'A slow-cook recipe helper of extraordinary class. Handpicked regional ingredients are combined using our proprietary scientific formula to perfectly tenderize meat while infusing every fiber with a rich, aromatic, mildly spicy, and savory profile worthy of grand banquets.',
     benefits: [
@@ -244,7 +249,209 @@ export const PRODUCTS: Product[] = [
     },
     packagingDetails: 'Premium metallic airless single sachet packaging protecting aromatic oils from evaporation.',
     badge: 'Rich Slow-Cook',
-    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2840.PNG'
+  },
+  {
+    id: 'biryani-masala',
+    name: 'Special Biryani Masala Sachet',
+    category: 'Masalas',
+    weightOptions: ['12g', '100g'],
+    pricesByWeight: {
+      '12g': 12,
+      '100g': 110,
+    },
+    description: 'An premium, ultra-aromatic blend curated for authentic Nizami biryani. We source costly royal spices like saffron strands, shahi jeera, mace, nutmeg, and green cardamoms to create a sensory explosion. Low-temperature processing guarantees your biryani smells heavenly.',
+    benefits: [
+      'Contains premium whole spices for an authentic Nizami dining experience',
+      'Saffron and green cardamom essential oils preserved via cold-milling',
+      'Perfect spice balance, eliminating the need for any other spice flavoring',
+      'Aroma-locked single sachet formatting'
+    ],
+    ingredients: [
+      'Shahi Jeera',
+      'Green Cardamom',
+      'Mace',
+      'Nutmeg',
+      'Star Anise',
+      'Cinnamon',
+      'Cloves',
+      'Black Cardamom',
+      'Bay Leaf',
+      'Black Pepper',
+      'Kashmiri Red Chilli',
+      'Saffron'
+    ],
+    storageInstructions: 'Keep in a dark, dry container. Seal tightly to prevent volatile rose-citrus wood tones from fading.',
+    nutritionalInfo: {
+      energy: '419 kcal',
+      carbohydrates: '43.2g',
+      protein: '11.2g',
+      fat: '21.5g',
+      sodium: '85mg'
+    },
+    packagingDetails: 'Luxurious double-foil light-shielded laminate pouch preserving delicate saffron aromatics.',
+    badge: 'Signature Blend',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2841.PNG'
+  },
+  {
+    id: 'sambar-masala',
+    name: 'Spiced Sambar Masala Sachet',
+    category: 'Masalas',
+    weightOptions: ['12g', '100g'],
+    pricesByWeight: {
+      '12g': 10,
+      '100g': 75,
+    },
+    description: 'Bring the authentic taste of premium southern kitchens right to your home. Composed of roasted handpicked lentils, premium red chillies, and aromatic fenugreek, balanced meticulously to produce a warm, tangy, and earthy sambar with high dietary value.',
+    benefits: [
+      'Authentic recipe containing premium roasted pulses and whole spices',
+      'Naturally rich in proteins and fiber from natural organic pulses',
+      'Features high-grade asafoetida (Hing) for superior digestion',
+      'Perfect consistency and aroma on every boil'
+    ],
+    ingredients: [
+      'Coriander Seeds',
+      'Bengal Gram Lentils',
+      'Red Chilli',
+      'Toor Gram Lentils',
+      'Cumin',
+      'Fenugreek Seeds',
+      'Asafoetida',
+      'Turmeric',
+      'Black Pepper',
+      'Curry Leaves'
+    ],
+    storageInstructions: 'Store in an airtight jar in a cool place. Avoid using wet spoons to maintain pristine dryness.',
+    nutritionalInfo: {
+      energy: '345 kcal',
+      carbohydrates: '50.1g',
+      protein: '14.8g',
+      fat: '9.2g',
+      sodium: '190mg'
+    },
+    packagingDetails: '3-layer airless nitrogen-purged foil packet locking in earthy fenugreek volatiles.',
+    badge: 'Traditional Taste',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2842.PNG'
+  },
+  {
+    id: 'fish-masala',
+    name: 'Zesty Fish Fry Masala Sachet',
+    category: 'Masalas',
+    weightOptions: ['12g', '100g'],
+    pricesByWeight: {
+      '12g': 10,
+      '100g': 85,
+    },
+    description: 'Crafted specifically to make mouthwatering, crispy fish fries and rich coastal curries. We combine natural tangy agents with robust Telangana red chilli and warming spices to coat the fish perfectly, sealing in moisture and adding premium regional flavor.',
+    benefits: [
+      'Features a proprietary natural coating agent for crispy uniform textures',
+      'Combines tangy, citrusy and hot profiles to eliminate raw fish scent',
+      'Includes premium mustard and cumin to aid smooth nutrition absorption',
+      'Free from synthetic food colors or chemical preservatives'
+    ],
+    ingredients: [
+      'Red Chilli',
+      'Coriander',
+      'Turmeric',
+      'Ginger',
+      'Garlic',
+      'Black Pepper',
+      'Mustard',
+      'Cumin',
+      'Fenugreek',
+      'Cassia',
+      'Salt'
+    ],
+    storageInstructions: 'Store in a dry, cool cupboard. Re-seal instantly if multi-serving is chosen.',
+    nutritionalInfo: {
+      energy: '372 kcal',
+      carbohydrates: '47.5g',
+      protein: '12.1g',
+      fat: '14.9g',
+      sodium: '680mg'
+    },
+    packagingDetails: 'Moisture-proof medical-grade multi-barrier pouch preventing oxidation and spice clumping.',
+    badge: 'Coastal Special',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2843.PNG'
+  },
+  {
+    id: 'rasam-masala',
+    name: 'Classic Rasam Masala Sachet',
+    category: 'Masalas',
+    weightOptions: ['12g', '100g'],
+    pricesByWeight: {
+      '12g': 10,
+      '100g': 75,
+    },
+    description: 'An legendary scientific blend to brew the ultimate, hot, soothing rasam soup. Rich in whole black pepper (piperine) and heavy roasted cumin, this formulation has potent ayurvedic healing values, clearing congestion and comforting the digestive tract.',
+    benefits: [
+      'Rich in high-grade black pepper and cumin to boost metabolic rates',
+      'Brew opens up congested respiratory systems and relieves cold instantly',
+      'Deep, earthy, peppery flavor profile that requires zero manual filtering',
+      'Authentic southern household recipe certified by nutrition experts'
+    ],
+    ingredients: [
+      'Black Pepper',
+      'Cumin Seeds',
+      'Toor Gram Lentils',
+      'Red Chilli',
+      'Coriander Seeds',
+      'Turmeric',
+      'Asafoetida',
+      'Fenugreek'
+    ],
+    storageInstructions: 'Keep in an airtight jar in a dry, shaded area to retain volatile peppery oils.',
+    nutritionalInfo: {
+      energy: '339 kcal',
+      carbohydrates: '51.8g',
+      protein: '15.2g',
+      fat: '8.1g',
+      sodium: '150mg'
+    },
+    packagingDetails: 'High-barrier, light-blocking hermetic packaging safeguarding the sharp, therapeutic oils.',
+    badge: 'Ayurvedic Formula',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2844.PNG'
+  },
+  {
+    id: 'sabji-masala',
+    name: 'Pure Sabji Masala Sachet',
+    category: 'Masalas',
+    weightOptions: ['12g', '100g'],
+    pricesByWeight: {
+      '12g': 10,
+      '100g': 70,
+    },
+    description: 'The ultimate daily culinary companion. Formulated to enhance any vegetable preparation, dry subji, or mild curry. Carefully balanced so it does not overpower the natural taste of green vegetables, adding a rich, golden hue and mouthwatering homestyle flavor.',
+    benefits: [
+      'Highly versatile blend suitable for all standard vegetable preparations',
+      'Enhances natural vegetable sweetness without excessive heat',
+      'Features high-grade coriander and dry ginger for superior digestive ease',
+      '100% free of artificial flavor enhancers, starch, or colors'
+    ],
+    ingredients: [
+      'Coriander',
+      'Cumin',
+      'Turmeric',
+      'Dry Ginger',
+      'Black Pepper',
+      'Dry Mango (Amchur)',
+      'Fennel',
+      'Cassia',
+      'Cardamom',
+      'Clove',
+      'Nutmeg'
+    ],
+    storageInstructions: 'Keep in a cool, dark, dry shelf. Avoid moisture contact.',
+    nutritionalInfo: {
+      energy: '360 kcal',
+      carbohydrates: '53.4g',
+      protein: '11.5g',
+      fat: '11.8g',
+      sodium: '280mg'
+    },
+    packagingDetails: 'Premium food-safe multi-layered pouch keeping aroma locked and dust particles out.',
+    badge: 'Daily Essential',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2845.PNG'
   }
 ];
 
@@ -364,7 +571,7 @@ export const RECIPES: Recipe[] = [
       'Let it simmer gently for 5 minutes on low heat, stirring occasionally to let the spices infuse fully.',
       'Strain into premium luxury ceramic cups, let cool slightly, and stir in the honey. Drink warm before sleep.'
     ],
-    image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2834.PNG',
     tip: 'Add a tiny drop of pure ghee (clarified butter) to the milk. Curcumin is fat-soluble and dissolves beautifully in healthy fats, multiplying its anti-inflammatory value.'
   },
   {
@@ -392,7 +599,7 @@ export const RECIPES: Recipe[] = [
       'Cover with a lid and simmer slowly for 25-30 minutes until chicken is perfectly tender and oil separates at the top.',
       'Garnish with fresh coriander and serve hot with steamed Sona Masuri rice.'
     ],
-    image: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=600&q=80',
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2839.PNG',
     tip: 'Avoid adding tomatoes to this authentic recipe. The natural tang of MSR Aroma coriander and spices creates the perfect dry masala crust.'
   }
 ];
@@ -410,7 +617,7 @@ export const BLOGS: BlogPost[] = [
       'This is where agricultural science and food pairing join hands. Black pepper contains an active alkaloid called Piperine. Clinical trials have proven that combining piperine with curcumin increases curcumin bioavailability by a staggering 2000%.',
       'At MSR Aroma, our mission is not just spice sales, but premium health. By crafting spices rich in active natural oils and curcumin levels exceeding 5%, we provide the scientific baseline for premium cellular wellness.'
     ],
-    image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2834.PNG'
   },
   {
     id: 'b2',
@@ -424,7 +631,7 @@ export const BLOGS: BlogPost[] = [
       'Standard commercial brands also blend brick powder, toxic lead chromate, and expired starches to increase bulk weight. This damages the stomach lining, kidneys, and overall health over a lifetime.',
       'Our Director Renuka established the "Mother\'s Standard". MSR Aroma chilli powder is sourced directly from clean Telangana regions, completely free of additives. We invite independent laboratory tests on every packet we ship.'
     ],
-    image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2835.PNG'
   }
 ];
 

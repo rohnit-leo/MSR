@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { ShoppingBag, Search, Menu, X, ArrowRight, ShieldCheck } from 'lucide-react';
+import { PRODUCTS } from '../data';
 
 interface NavbarProps {
   cartCount: number;
@@ -12,6 +13,7 @@ interface NavbarProps {
   onSearch: (query: string) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
+  onProductClick?: (product: any) => void;
 }
 
 export default function Navbar({
@@ -20,6 +22,7 @@ export default function Navbar({
   onSearch,
   searchQuery,
   setSearchQuery,
+  onProductClick,
 }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -44,6 +47,16 @@ export default function Navbar({
     { name: 'FAQs', href: '#faqs' },
     { name: 'Contact', href: '#contact' },
   ];
+
+  const matchedProducts = searchQuery.trim()
+    ? PRODUCTS.filter(
+        (prod) =>
+          prod.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          prod.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          prod.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          prod.ingredients.some(ing => ing.toLowerCase().includes(searchQuery.toLowerCase()))
+      ).slice(0, 5)
+    : [];
 
   return (
     <>
@@ -120,7 +133,7 @@ export default function Navbar({
 
         {/* Expandable Search Input Block */}
         {isSearchOpen && (
-          <div className="w-full bg-white border-t border-neutral-200 py-3 px-4 shadow-inner transition-all duration-300">
+          <div className="w-full bg-white border-t border-neutral-200 py-3 px-4 shadow-inner transition-all duration-300 relative">
             <div className="max-w-3xl mx-auto flex items-center gap-2">
               <Search className="text-neutral-400" size={18} />
               <input
@@ -146,6 +159,67 @@ export default function Navbar({
                 </button>
               )}
             </div>
+
+            {/* LIVE PRODUCT SEARCH SUGGESTIONS */}
+            {matchedProducts.length > 0 && (
+              <div className="absolute left-0 right-0 top-full bg-white border-t border-b border-neutral-200 shadow-2xl z-50 overflow-hidden divide-y divide-neutral-100 max-h-[350px] overflow-y-auto">
+                <div className="max-w-3xl mx-auto px-4 py-2 text-[10px] uppercase tracking-widest font-extrabold text-[#B71C1C] flex items-center justify-between">
+                  <span>Matched Spices & Blends ({matchedProducts.length})</span>
+                  <span className="text-neutral-400 normal-case font-medium">Click to view scientific details</span>
+                </div>
+                <div className="max-w-3xl mx-auto divide-y divide-neutral-100">
+                  {matchedProducts.map((product) => (
+                    <button
+                      key={product.id}
+                      onClick={() => {
+                        if (onProductClick) {
+                          onProductClick(product);
+                        }
+                        setIsSearchOpen(false);
+                        setSearchQuery('');
+                        onSearch('');
+                      }}
+                      className="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-[#FDFBF7] transition-colors group focus:outline-none cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3">
+                        <img 
+                          src={product.image} 
+                          alt={product.name} 
+                          className="w-12 h-12 object-cover rounded-lg border border-neutral-200 bg-white"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div>
+                          <h4 className="text-xs font-bold text-[#1B1B1B] group-hover:text-[#B71C1C] transition-colors line-clamp-1">
+                            {product.name}
+                          </h4>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="inline-block px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase rounded bg-[#234D20]/10 text-[#234D20]">
+                              {product.category}
+                            </span>
+                            {product.badge && (
+                              <span className="inline-block px-1.5 py-0.5 text-[9px] font-bold tracking-wider uppercase rounded bg-[#B71C1C]/10 text-[#B71C1C]">
+                                {product.badge}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="text-right">
+                          <span className="text-[10px] text-neutral-400 block font-semibold uppercase">Starting From</span>
+                          <span className="text-xs font-bold text-[#234D20]">
+                            ₹{Object.values(product.pricesByWeight)[0]}
+                          </span>
+                        </div>
+                        <div className="w-7 h-7 rounded-full bg-neutral-100 group-hover:bg-[#B71C1C]/10 flex items-center justify-center text-neutral-400 group-hover:text-[#B71C1C] transition-all">
+                          <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </nav>

@@ -58,6 +58,7 @@ import RecipesSection from './components/RecipesSection';
 import KnowledgeCenter from './components/KnowledgeCenter';
 import DistributorEnquiry from './components/DistributorEnquiry';
 import TestimonialsSection from './components/TestimonialsSection';
+import FloatingMenu from './components/FloatingMenu';
 import FAQsSection from './components/FAQsSection';
 
 export default function App() {
@@ -199,6 +200,7 @@ export default function App() {
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           onSearch={setSearchQuery}
+          onProductClick={handleViewProductDetails}
         />
       </header>
 
@@ -897,13 +899,16 @@ export default function App() {
             
             {/* Logo/Brand column */}
             <div className="md:col-span-5 space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="w-10 h-10 bg-[#B71C1C] rounded-full flex items-center justify-center font-bold text-[#F8F8F4] border border-[#E0A106]/40">
-                  <span className="font-display text-lg">M</span>
-                </div>
+              <div className="flex items-center gap-3">
+                <img 
+                  src="https://a8cw5fshupvoh5ik.public.blob.vercel-storage.com/IMG_2829.PNG" 
+                  alt="MSR Aroma Logo" 
+                  className="h-16 w-auto object-contain bg-white rounded-xl p-1 shadow-md border border-neutral-800"
+                  referrerPolicy="no-referrer"
+                />
                 <div>
                   <span className="text-lg font-black tracking-widest font-display block text-white">MSR AROMA</span>
-                  <span className="text-[8px] tracking-widest uppercase font-bold text-neutral-400">Where Tradition Meets Agricultural Science</span>
+                  <span className="text-[10px] tracking-widest uppercase font-bold text-[#E0A106]">Where Tradition Meets Agricultural Science</span>
                 </div>
               </div>
               <p className="text-xs text-neutral-400 max-w-sm leading-relaxed">
@@ -1002,18 +1007,8 @@ export default function App() {
         </a>
       </div>
 
-      {/* 21. FLOATING WHATSAPP BUTTON (Liaison Support) */}
-      <a
-        href="https://wa.me/918341891704?text=Hello%20MSR%20Aroma%20Private%20Limited!%20I%20am%20interested%20in%20learning%20more%20about%20your%20scientifically%20pure%20and%20additive-free%20spices."
-        target="_blank"
-        className="fixed bottom-6 right-6 z-30 p-4 bg-[#234D20] text-white rounded-full shadow-2xl border border-white/10 hover:bg-[#1a3817] hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center group"
-        aria-label="Direct WhatsApp Contact"
-      >
-        <MessageCircle size={22} className="group-hover:rotate-12 transition-transform" />
-        <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-500 ease-out text-[10px] font-extrabold uppercase tracking-widest whitespace-nowrap pl-0 group-hover:pl-2">
-          Chat With CEO
-        </span>
-      </a>
+      {/* 21. PROFESSIONAL EXPANDABLE FLOATING MENU */}
+      <FloatingMenu />
 
       {/* 22. SHOPPING BASKET DRAWER OVERLAY */}
       <CartDrawer
