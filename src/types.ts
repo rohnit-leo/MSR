@@ -38,7 +38,7 @@ export interface Founder {
   credentials: string;
   description: string;
   quote: string;
-  image: string;
+  image?: string;
 }
 
 export interface Testimonial {

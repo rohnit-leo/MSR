@@ -96,15 +96,34 @@ export default function FoundersSection() {
                 className="group bg-[#F8F8F4] rounded-2xl border border-neutral-200/60 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col justify-between"
               >
                 {/* Image panel */}
-                <div className="relative aspect-square overflow-hidden bg-neutral-100 border-b border-neutral-100">
-                  <img
-                    src={founder.image}
-                    alt={founder.name}
-                    className="w-full h-full object-cover transition-transform duration-750 ease-out group-hover:scale-105"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/60 via-transparent to-transparent opacity-80"></div>
+                <div className={`relative aspect-square overflow-hidden border-b border-neutral-100 ${founder.image ? 'bg-neutral-100' : 'bg-[#1B1B1B]'}`}>
+                  {founder.image ? (
+                    <>
+                      <img
+                        src={founder.image}
+                        alt={founder.name}
+                        className="w-full h-full object-cover transition-transform duration-750 ease-out group-hover:scale-105"
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/60 via-transparent to-transparent opacity-80"></div>
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#234D20] via-[#1B1B1B] to-[#111111] relative">
+                      <div className="w-28 h-28 rounded-full border border-[#E0A106]/40 bg-white/5 flex items-center justify-center shadow-inner -mt-12">
+                        <span className="font-display text-4xl font-bold tracking-wider text-[#E0A106]">
+                          {founder.name
+                            .split(' ')
+                            .filter(Boolean)
+                            .slice(0, 2)
+                            .map((part) => part[0])
+                            .join('')
+                            .toUpperCase()}
+                        </span>
+                      </div>
+                      <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/80 via-transparent to-transparent"></div>
+                    </div>
+                  )}
                   
                   <div className="absolute bottom-4 left-4 text-white">
                     <span className="text-[10px] uppercase font-bold tracking-widest text-[#E0A106]">

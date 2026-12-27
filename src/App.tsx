@@ -46,7 +46,8 @@ import { PRODUCTS } from './data';
 import { 
   subscribeToProducts, 
   saveProductToFirestore, 
-  deleteProductFromFirestore 
+  deleteProductFromFirestore,
+  subscribeToCategories
 } from './firebase';
 
 import AnnouncementBar from './components/AnnouncementBar';
@@ -60,6 +61,7 @@ import InteractiveTimeline from './components/InteractiveTimeline';
 import ProcessingJourney from './components/ProcessingJourney';
 import HealthComparison from './components/HealthComparison';
 import RecipesSection from './components/RecipesSection';
+import VideoGallery from './components/VideoGallery';
 import KnowledgeCenter from './components/KnowledgeCenter';
 import DistributorEnquiry from './components/DistributorEnquiry';
 import TestimonialsSection from './components/TestimonialsSection';
@@ -158,8 +160,19 @@ export default function App() {
 
   // Filter & Search States
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'All' | 'Spices' | 'Masalas'>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [categoriesList, setCategoriesList] = useState<string[]>(['Spices', 'Masalas']);
   const [selectedSort, setSelectedSort] = useState<'Newest' | 'Popular'>('Newest');
+
+  // Subscribe to real-time categories from Firestore
+  useEffect(() => {
+    const unsubCats = subscribeToCategories((loadedCats) => {
+      if (loadedCats.length > 0) {
+        setCategoriesList(loadedCats.map(c => c.name));
+      }
+    });
+    return () => unsubCats();
+  }, []);
 
   // Drawer / Modal triggers
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -454,7 +467,7 @@ export default function App() {
                       <div className="flex gap-4 items-center mb-2.5">
                         <div className="w-14 h-14 bg-[#F8F8F4] overflow-hidden border border-neutral-200 rounded-lg flex-shrink-0">
                           <img 
-                            src={chilliProduct.image} 
+                            src="https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2839.PNG"
                             alt={chilliProduct.name}
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                             referrerPolicy="no-referrer"
@@ -534,8 +547,8 @@ export default function App() {
                 }
               `}</style>
               <div className="max-w-7xl mx-auto px-4 mb-2.5">
-                <span className="text-[9px] font-extrabold uppercase tracking-[0.25em] text-neutral-400 block text-center">
-                  Available Across Major Quick Commerce & E-Commerce Platforms
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#B71C1C] block text-center">
+                  ✦ WE COMING SOON ON QUICK COMMERCE & E-COMMERCE PLATFORMS ✦
                 </span>
               </div>
               
@@ -544,31 +557,31 @@ export default function App() {
                 <div className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#F8F8F4] to-transparent z-10 pointer-events-none" />
                 <div className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#F8F8F4] to-transparent z-10 pointer-events-none" />
 
-                <div className="animate-scroll-marquee flex whitespace-nowrap gap-16 py-1 items-center">
+                <div className="animate-scroll-marquee flex whitespace-nowrap gap-12 py-1 items-center">
                   {[...Array(3)].map((_, loopIdx) => (
                     <React.Fragment key={loopIdx}>
-                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#E0A106]"></span>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-xs sm:text-sm text-[#1B1B1B] opacity-70">
+                        <span className="w-2 h-2 rounded-full bg-[#E0A106]"></span>
                         <span>ZEPTO</span>
                       </div>
-                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
-                        <span className="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-xs sm:text-sm text-[#1B1B1B] opacity-70">
+                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
                         <span>BLINKIT</span>
                       </div>
-                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
-                        <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-xs sm:text-sm text-[#1B1B1B] opacity-70">
+                        <span className="w-2 h-2 rounded-full bg-red-500"></span>
                         <span>SWIGGY INSTAMART</span>
                       </div>
-                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-xs sm:text-sm text-[#1B1B1B] opacity-70">
+                        <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
                         <span>BIGBASKET</span>
                       </div>
-                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
-                        <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-xs sm:text-sm text-[#1B1B1B] opacity-70">
+                        <span className="w-2 h-2 rounded-full bg-orange-500"></span>
                         <span>AMAZON</span>
                       </div>
-                      <div className="flex items-center gap-2 font-black tracking-tighter text-sm text-[#1B1B1B] opacity-60 hover:opacity-100 transition-opacity">
-                        <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                      <div className="flex items-center gap-2 font-black tracking-tighter text-xs sm:text-sm text-[#1B1B1B] opacity-70">
+                        <span className="w-2 h-2 rounded-full bg-blue-500"></span>
                         <span>JIOMART</span>
                       </div>
                     </React.Fragment>
@@ -666,8 +679,8 @@ export default function App() {
             {/* Live Sorting Selection */}
             <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto items-stretch sm:items-center">
               {/* Category tabs */}
-              <div className="flex bg-[#F8F8F4] rounded-xl p-1 border border-neutral-200/50">
-                {(['All', 'Spices', 'Masalas'] as const).map((cat) => (
+              <div className="flex bg-[#F8F8F4] rounded-xl p-1 border border-neutral-200/50 flex-wrap gap-1">
+                {Array.from(new Set(['All', ...categoriesList, ...productsList.map(p => p.category)])).map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
@@ -862,6 +875,9 @@ export default function App() {
 
       {/* 11. RECIPES SECTIONS */}
       <RecipesSection />
+
+      {/* 11b. HERITAGE VIDEO GALLERY */}
+      <VideoGallery />
 
       {/* 12. PARTNERSHIP & RETAIL SHOWCASE (Coming soon on Amazon, Flipkart, Blinkit, etc.) */}
       <section className="py-24 bg-[#F8F8F4] border-t border-b border-neutral-200/50">

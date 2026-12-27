@@ -38,7 +38,12 @@ import {
   subscribeToEnquiries,
   deleteEnquiryFromFirestore,
   addOrderToFirestore,
-  addEnquiryToFirestore
+  addEnquiryToFirestore,
+  subscribeToCategories,
+  addCategoryToFirestore,
+  updateCategoryInFirestore,
+  deleteCategoryFromFirestore,
+  saveProductToFirestore
 } from '../firebase';
 
 interface AdminPanelProps {
@@ -125,9 +130,12 @@ export default function AdminPanel({ products, onUpdateProducts, onBackToStore }
 
   // Categories list
   const [categories, setCategories] = useState<string[]>(['Spices', 'Masalas']);
+  const [categoryObjects, setCategoryObjects] = useState<{ id: string; name: string }[]>([]);
   const [newCategoryName, setNewCategoryName] = useState('');
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editingCatName, setEditingCatName] = useState('');
 
-  // Load orders and enquiries from Firestore in real-time
+  // Load orders, enquiries, and categories from Firestore in real-time
   useEffect(() => {
     // 1. Subscribe to Orders in real-time
     const unsubscribeOrders = subscribeToOrders((loadedOrders) => {
@@ -201,15 +209,20 @@ export default function AdminPanel({ products, onUpdateProducts, onBackToStore }
       }
     });
 
-    // Pull unique categories from actual products list too
-    const uniqueCategories = Array.from(new Set(products.map(p => p.category)));
-    if (uniqueCategories.length > 0) {
-      setCategories(uniqueCategories);
-    }
+    // 3. Subscribe to Categories in real-time
+    const unsubscribeCategories = subscribeToCategories((loadedCategories) => {
+      setCategoryObjects(loadedCategories);
+      const names = loadedCategories.map(c => c.name);
+      // Merge with product categories to ensure no category is lost
+      const uniqueFromProducts = Array.from(new Set(products.map(p => p.category)));
+      const allMerged = Array.from(new Set([...names, ...uniqueFromProducts]));
+      setCategories(allMerged);
+    });
 
     return () => {
       unsubscribeOrders();
       unsubscribeEnquiries();
+      unsubscribeCategories();
     };
   }, [products]);
 
@@ -407,26 +420,60 @@ export default function AdminPanel({ products, onUpdateProducts, onBackToStore }
   };
 
   // Add Category
-  const handleAddCategory = (e: React.FormEvent) => {
+  const handleAddCategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCategoryName.trim()) return;
-    if (categories.some(c => c.toLowerCase() === newCategoryName.trim().toLowerCase())) {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) return;
+    if (categories.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
       alert('Category already exists');
       return;
     }
-    const updated = [...categories, newCategoryName.trim()];
-    setCategories(updated);
-    setNewCategoryName('');
+    try {
+      await addCategoryToFirestore(trimmed);
+      setNewCategoryName('');
+    } catch (error) {
+      console.error('Error adding category:', error);
+      alert('Failed to save category. Please try again.');
+    }
+  };
+
+  // Edit Category Name
+  const handleSaveCategoryEdit = async (catId: string, oldName: string) => {
+    const trimmed = editingCatName.trim();
+    if (!trimmed) return;
+    try {
+      await updateCategoryInFirestore(catId, trimmed);
+      // Update any products assigned to old category name
+      const updatedProducts = products.map(p => {
+        if (p.category === oldName) {
+          const updatedP = { ...p, category: trimmed };
+          saveProductToFirestore(updatedP).catch(console.error);
+          return updatedP;
+        }
+        return p;
+      });
+      onUpdateProducts(updatedProducts);
+      setEditingCatId(null);
+      setEditingCatName('');
+    } catch (error) {
+      console.error('Error updating category:', error);
+      alert('Failed to update category name.');
+    }
   };
 
   // Delete Category
-  const handleDeleteCategory = (catName: string) => {
-    if (catName === 'Spices' || catName === 'Masalas') {
+  const handleDeleteCategory = async (catObj: { id: string; name: string }) => {
+    if (catObj.name === 'Spices' || catObj.name === 'Masalas') {
       alert('Core categories "Spices" and "Masalas" cannot be deleted.');
       return;
     }
-    if (window.confirm(`Delete category "${catName}"? Products assigned to it will remain but their category filter might be affected.`)) {
-      setCategories(categories.filter(c => c !== catName));
+    if (window.confirm(`Delete category "${catObj.name}"? Products assigned to it will remain.`)) {
+      try {
+        await deleteCategoryFromFirestore(catObj.id);
+      } catch (error) {
+        console.error('Error deleting category:', error);
+        alert('Failed to delete category.');
+      }
     }
   };
 
@@ -1263,45 +1310,86 @@ export default function AdminPanel({ products, onUpdateProducts, onBackToStore }
           <div className="space-y-6">
             <div className="max-w-xl">
               <h3 className="font-display text-lg font-bold text-neutral-800">Sourcing Categories ({categories.length})</h3>
-              <p className="text-xs text-neutral-400">Classify spices and masalas. Core categories Spices and Masalas cannot be removed.</p>
+              <p className="text-xs text-neutral-400">Classify spices and masalas. Core categories Spices and Masalas cannot be removed. All changes sync in real-time.</p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: List Categories */}
               <div className="lg:col-span-7 bg-white border border-neutral-200 rounded-2xl overflow-hidden shadow-sm">
-                <div className="p-4 bg-neutral-50 border-b border-neutral-200 text-xs font-bold uppercase tracking-wider text-neutral-500">
-                  Sourcing Channels
+                <div className="p-4 bg-neutral-50 border-b border-neutral-200 text-xs font-bold uppercase tracking-wider text-neutral-500 flex justify-between items-center">
+                  <span>Sourcing Channels</span>
+                  <span className="text-[10px] text-neutral-400 font-semibold">Real-Time Firestore Sync Active</span>
                 </div>
                 <div className="divide-y divide-neutral-100">
-                  {categories.map((cat, idx) => {
-                    const count = products.filter(p => p.category === cat).length;
-                    const isCore = cat === 'Spices' || cat === 'Masalas';
-                    
+                  {categories.map((catName, idx) => {
+                    const count = products.filter(p => p.category === catName).length;
+                    const isCore = catName === 'Spices' || catName === 'Masalas';
+                    const catObj = categoryObjects.find(c => c.name.toLowerCase() === catName.toLowerCase()) || { id: catName.toLowerCase().replace(/\s+/g, '-'), name: catName };
+                    const isEditing = editingCatId === catObj.id;
+
                     return (
                       <div key={idx} className="p-4 flex items-center justify-between hover:bg-neutral-50/40">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-500">
+                        <div className="flex items-center gap-3 flex-1 pr-4">
+                          <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center text-neutral-500 flex-shrink-0">
                             <Tag size={14} />
                           </div>
-                          <div>
-                            <span className="text-xs font-bold text-neutral-800 uppercase tracking-wider block">{cat}</span>
-                            <span className="text-[10px] text-neutral-400">{count} Active products</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          {isCore ? (
-                            <span className="text-[9px] uppercase font-extrabold tracking-widest text-[#234D20] bg-[#234D20]/10 px-2 py-0.5 rounded">
-                              Core Channel
-                            </span>
+                          {isEditing ? (
+                            <div className="flex items-center gap-2 flex-1">
+                              <input
+                                type="text"
+                                value={editingCatName}
+                                onChange={(e) => setEditingCatName(e.target.value)}
+                                className="text-xs font-bold border border-[#B71C1C] rounded px-2 py-1 focus:outline-none w-full"
+                                autoFocus
+                              />
+                              <button
+                                onClick={() => handleSaveCategoryEdit(catObj.id, catName)}
+                                className="p-1 bg-[#234D20] text-white rounded hover:bg-[#1C3E19]"
+                                title="Save Edit"
+                              >
+                                <Save size={12} />
+                              </button>
+                              <button
+                                onClick={() => { setEditingCatId(null); setEditingCatName(''); }}
+                                className="p-1 bg-neutral-200 text-neutral-700 rounded hover:bg-neutral-300"
+                                title="Cancel"
+                              >
+                                <X size={12} />
+                              </button>
+                            </div>
                           ) : (
-                            <button
-                              onClick={() => handleDeleteCategory(cat)}
-                              className="text-neutral-400 hover:text-red-500 transition-colors p-1"
-                            >
-                              <Trash2 size={14} />
-                            </button>
+                            <div>
+                              <span className="text-xs font-bold text-neutral-800 uppercase tracking-wider block">{catName}</span>
+                              <span className="text-[10px] text-neutral-400">{count} Active products</span>
+                            </div>
                           )}
                         </div>
+
+                        {!isEditing && (
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => { setEditingCatId(catObj.id); setEditingCatName(catName); }}
+                              className="text-neutral-400 hover:text-neutral-800 transition-colors p-1.5 rounded hover:bg-neutral-100"
+                              title="Edit Category Name"
+                            >
+                              <Edit size={14} />
+                            </button>
+
+                            {isCore ? (
+                              <span className="text-[9px] uppercase font-extrabold tracking-widest text-[#234D20] bg-[#234D20]/10 px-2 py-0.5 rounded">
+                                Core
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => handleDeleteCategory(catObj)}
+                                className="text-neutral-400 hover:text-red-500 transition-colors p-1.5 rounded hover:bg-red-50"
+                                title="Delete Category"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     );
                   })}
@@ -1321,15 +1409,15 @@ export default function AdminPanel({ products, onUpdateProducts, onBackToStore }
                       required
                       value={newCategoryName}
                       onChange={(e) => setNewCategoryName(e.target.value)}
-                      placeholder="e.g. Herbals, Seasonings"
+                      placeholder="e.g. Whole Spices, Blends, Extracts"
                       className="w-full text-xs border border-neutral-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#B71C1C]"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-[#234D20] hover:bg-[#1C3E19] text-white rounded-lg text-xs font-bold uppercase tracking-widest transition-colors shadow-sm cursor-pointer"
+                    className="w-full py-2.5 bg-[#234D20] hover:bg-[#1C3E19] text-white rounded-lg text-xs font-bold uppercase tracking-widest transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-2"
                   >
-                    Create Channel
+                    <Plus size={14} /> Create Channel
                   </button>
                 </form>
               </div>

@@ -4,8 +4,9 @@
  */
 
 import { useState } from 'react';
-import { X, CheckCircle, ShieldCheck, Heart, Sparkles, Container } from 'lucide-react';
+import { X, CheckCircle, ShieldCheck, Heart, Sparkles, Container, Utensils, Clock, UserCheck } from 'lucide-react';
 import { Product } from '../types';
+import { RECIPES } from '../data';
 
 interface ProductModalProps {
   product: Product | null;
@@ -15,7 +16,20 @@ interface ProductModalProps {
 export default function ProductModal({ product, onClose }: ProductModalProps) {
   if (!product) return null;
 
-  const [activeTab, setActiveTab] = useState<'benefits' | 'ingredients' | 'nutrition' | 'packaging'>('benefits');
+  const [activeTab, setActiveTab] = useState<'benefits' | 'ingredients' | 'nutrition' | 'packaging' | 'recipe'>('benefits');
+
+  // Find relevant recipe for this product
+  const matchingRecipe = RECIPES.find(r => {
+    const pName = product.name.toLowerCase();
+    const rName = r.name.toLowerCase();
+    if (pName.includes('turmeric') || pName.includes('haldi')) return rName.includes('haldi') || rName.includes('turmeric');
+    if (pName.includes('chilli') || pName.includes('chili')) return rName.includes('chilli');
+    if (pName.includes('chicken')) return rName.includes('chicken');
+    if (pName.includes('garam')) return rName.includes('garam');
+    if (pName.includes('coriander')) return rName.includes('coriander');
+    if (pName.includes('jeera') || pName.includes('cumin')) return rName.includes('jeera') || rName.includes('cumin');
+    return false;
+  }) || RECIPES[0];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
@@ -97,6 +111,14 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
               }`}
             >
               Premium Packaging
+            </button>
+            <button
+              onClick={() => setActiveTab('recipe')}
+              className={`pb-3 text-xs uppercase font-bold tracking-wider border-b-2 transition-all duration-300 flex items-center gap-1.5 ${
+                activeTab === 'recipe' ? 'border-[#B71C1C] text-[#B71C1C]' : 'border-transparent text-neutral-400 hover:text-neutral-600'
+              }`}
+            >
+              <Utensils size={14} /> Cooking Recipe
             </button>
           </div>
 
@@ -191,6 +213,54 @@ export default function ProductModal({ product, onClose }: ProductModalProps) {
                     <ShieldCheck size={14} /> Zero Moisture • Zero Oxidation • Zero Color Fading
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* Recipe Tab */}
+            {activeTab === 'recipe' && (
+              <div className="space-y-4 bg-[#F8F8F4]/80 p-4 rounded-xl border border-neutral-200/50">
+                <div className="flex items-center justify-between border-b border-neutral-200/60 pb-3">
+                  <div>
+                    <h4 className="text-sm font-bold text-[#1B1B1B]">{matchingRecipe.name}</h4>
+                    <div className="flex items-center gap-3 text-[11px] text-neutral-500 mt-1 font-medium">
+                      <span className="flex items-center gap-1"><Clock size={12} className="text-[#B71C1C]" /> {matchingRecipe.time}</span>
+                      <span className="flex items-center gap-1"><UserCheck size={12} className="text-[#234D20]" /> Serves {matchingRecipe.servings}</span>
+                      <span className="bg-[#234D20]/10 text-[#234D20] px-2 py-0.5 rounded text-[9px] font-bold uppercase">{matchingRecipe.difficulty}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2">Ingredients</h5>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-neutral-600">
+                    {matchingRecipe.ingredients.map((ing, i) => (
+                      <li key={i} className="flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#B71C1C] flex-shrink-0" />
+                        <span>{ing}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h5 className="text-xs font-bold uppercase tracking-wider text-neutral-800 mb-2">Cooking Instructions</h5>
+                  <ol className="space-y-2 text-xs text-neutral-600 leading-relaxed">
+                    {matchingRecipe.instructions.map((step, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="w-4 h-4 rounded-full bg-[#234D20] text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                          {i + 1}
+                        </span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                {matchingRecipe.tip && (
+                  <div className="p-3 bg-[#E0A106]/10 border border-[#E0A106]/30 rounded-lg text-xs text-[#1B1B1B]">
+                    <span className="font-bold text-[#B71C1C]">Master Chef Tip:</span> {matchingRecipe.tip}
+                  </div>
+                )}
               </div>
             )}
           </div>

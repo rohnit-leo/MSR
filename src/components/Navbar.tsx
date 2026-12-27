@@ -44,6 +44,7 @@ export default function Navbar({
     { name: 'Products', href: '#products' },
     { name: 'Quality & Science', href: '#science' },
     { name: 'Recipes', href: '#recipes' },
+    { name: 'Video Gallery', href: '#gallery' },
     { name: 'FAQs', href: '#faqs' },
     { name: 'Contact', href: '#contact' },
   ];

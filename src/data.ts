@@ -64,7 +64,7 @@ export const PRODUCTS: Product[] = [
     },
     packagingDetails: '3-layer food-grade nitrogen-flushed metallic pouch to lock in color, heat, and freshness for up to 12 months.',
     badge: 'Telangana Signature',
-    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2835.PNG'
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2839.PNG'
   },
   {
     id: 'coriander-powder',
@@ -473,12 +473,11 @@ export const FOUNDERS: Founder[] = [
     image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/WhatsApp%20Image%202026-07-26%20at%2010.03.39%20PM.jpeg'
   },
   {
-    name: 'Tharun Reddy',
+    name: 'KT Reddy',
     role: 'Co-Founder & COO',
     credentials: 'MBA | B.Sc Technical Operations',
-    description: 'Tharun combines scientific food-tech knowledge with rigorous business management. He has pioneered our state-of-the-art cold-milling processing framework. Under his technical supervision, we ensure that vulnerable essential oils (which give spices their health properties and fragrance) are never vaporized during grinding, guaranteeing a 10x richer natural aroma.',
-    quote: '"Our goal was simple: to make spices an active component of healthy lifestyle. Through cold-milling and light-proof oxygen-flushed packaging, we keep the volatile medicinal oils intact."',
-    image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=800&q=80'
+    description: 'KT Reddy combines scientific food-tech knowledge with rigorous business management. He has pioneered our state-of-the-art cold-milling processing framework. Under his technical supervision, we ensure that vulnerable essential oils (which give spices their health properties and fragrance) are never vaporized during grinding, guaranteeing a 10x richer natural aroma.',
+    quote: '"Our goal was simple: to make spices an active component of healthy lifestyle. Through cold-milling and light-proof oxygen-flushed packaging, we keep the volatile medicinal oils intact."'
   }
 ];
 
@@ -569,14 +568,14 @@ export const RECIPES: Recipe[] = [
       'Pour milk into a thick saucepan and bring to a gentle simmer over medium heat.',
       'Whisk in the MSR Aroma Turmeric Powder and add the cinnamon stick along with the crushed black pepper (piperine in pepper boosts curcumin absorption by 2000%!).',
       'Let it simmer gently for 5 minutes on low heat, stirring occasionally to let the spices infuse fully.',
-      'Strain into premium luxury ceramic cups, let cool slightly, and stir in the honey. Drink warm before sleep.'
+      'Strain into ceramic cups, let cool slightly, and stir in raw honey. Drink warm before sleep.'
     ],
     image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2834.PNG',
     tip: 'Add a tiny drop of pure ghee (clarified butter) to the milk. Curcumin is fat-soluble and dissolves beautifully in healthy fats, multiplying its anti-inflammatory value.'
   },
   {
     id: 'r2',
-    name: 'Authentic Telangana Country Chicken Curry',
+    name: 'Authentic Telangana Country Chicken Curry (Chicken Masala)',
     time: '45 mins',
     servings: '4',
     difficulty: 'Medium',
@@ -601,6 +600,97 @@ export const RECIPES: Recipe[] = [
     ],
     image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2839.PNG',
     tip: 'Avoid adding tomatoes to this authentic recipe. The natural tang of MSR Aroma coriander and spices creates the perfect dry masala crust.'
+  },
+  {
+    id: 'r3',
+    name: 'Fiery Telangana Roast Paneer & Veggies (Chilli Powder)',
+    time: '25 mins',
+    servings: '3',
+    difficulty: 'Easy',
+    ingredients: [
+      '250g Fresh Organic Cottage Cheese (Paneer), cubed',
+      '1.5 tbsp MSR Aroma Pure Telangana Chilli Powder',
+      '1/2 tsp MSR Aroma Turmeric Powder',
+      '1 tsp MSR Aroma Coriander Powder',
+      '1 tbsp Lemon Juice & 2 tbsp Cold-Pressed Oil',
+      '1 Green Bell Pepper & 1 Onion, diced'
+    ],
+    instructions: [
+      'In a bowl, mix MSR Aroma Chilli Powder, Turmeric, Coriander Powder, lemon juice, salt, and 1 tbsp oil into a thick marinade rub.',
+      'Coat paneer cubes and diced vegetables evenly with the spice rub. Rest for 15 minutes.',
+      'Heat 1 tbsp oil in a heavy iron skillet on medium-high heat.',
+      'Pan-roast the coated paneer and vegetables for 6-8 minutes until golden crisp on edges and fragrant.',
+      'Squeeze fresh lime juice over the fiery roast and serve hot as a healthy, protein-packed appetizer.'
+    ],
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2839.PNG',
+    tip: 'MSR Aroma Chilli Powder delivers a deep natural red hue without artificial dyes, infusing natural capsaicin to boost cellular metabolism.'
+  },
+  {
+    id: 'r4',
+    name: 'Royal Shahi Veg & Paneer Handi (Garam Masala)',
+    time: '35 mins',
+    servings: '4',
+    difficulty: 'Medium',
+    ingredients: [
+      '200g Fresh Paneer & 1 cup Mixed Diced Veggies (Carrots, Peas)',
+      '1 tbsp MSR Aroma Royal Garam Masala Powder',
+      '1/2 tsp MSR Aroma Turmeric Powder',
+      '1 tsp MSR Aroma Chilli Powder',
+      '2 ripe Tomatoes & 10 Cashews (pureed)',
+      '2 tbsp Fresh Cream & 1 tbsp Pure Ghee'
+    ],
+    instructions: [
+      'Heat ghee in a pan, saute cumins and onions till golden.',
+      'Pour in cashew-tomato puree, turmeric, and chilli powder. Cook till oil separates.',
+      'Add paneer and veggies along with 1 cup warm water. Simmer covered for 10 minutes.',
+      'Finish by sprinkling 1 tbsp MSR Aroma Royal Garam Masala Powder and fresh cream.',
+      'Garam masala added at the end preserves the delicate volatile oils (eugenol and cardamom aromatics) for maximum fragrance.'
+    ],
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2845.PNG',
+    tip: 'Always add MSR Aroma Garam Masala in the last 2 minutes of cooking. This prevents heat oxidation of precious essential oils.'
+  },
+  {
+    id: 'r5',
+    name: 'Aromatic Home-style Dal Tadka & Aloo Gobi (Coriander Powder)',
+    time: '20 mins',
+    servings: '4',
+    difficulty: 'Easy',
+    ingredients: [
+      '1 cup Boiled Yellow Toor Dal or Cauliflower florets',
+      '1.5 tbsp MSR Aroma Aromatic Coriander Powder',
+      '1/2 tsp MSR Aroma Turmeric Powder',
+      '1/2 tsp MSR Aroma Jeera Powder',
+      '2 tbsp Ghee, 1 tsp Cumin seeds, 2 dry Red Chillies'
+    ],
+    instructions: [
+      'Whisk boiled yellow dal with salt, turmeric, and 1.5 tbsp MSR Aroma Coriander Powder.',
+      'Simmer dal for 8 minutes to let coriander fragrance meld smoothly.',
+      'For tadka, heat ghee in a small pan, crackle cumin seeds and dry red chillies.',
+      'Pour sizzling hot ghee tadka over the dal and cover immediately with a lid for 3 minutes to trap the aroma.'
+    ],
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2834.PNG',
+    tip: 'Pure unadulterated coriander powder acts as a natural cooling agent for the stomach, rich in dietary fiber and linalool.'
+  },
+  {
+    id: 'r6',
+    name: 'Digestive Cumin Chaas & Fragrant Jeera Rice (Jeera Powder)',
+    time: '10 mins',
+    servings: '2',
+    difficulty: 'Easy',
+    ingredients: [
+      '2 cups Fresh Chilled Yogurt / Curd',
+      '1 tsp MSR Aroma Roasted Jeera Powder',
+      '1/2 tsp Black Salt & Rock Salt',
+      '1 tbsp Chopped Fresh Mint & Cilantro',
+      'Chilled Water'
+    ],
+    instructions: [
+      'Blend curd, 1 cup chilled water, black salt, and 1 tsp MSR Aroma Roasted Jeera Powder until frothy.',
+      'Pour into chilled tall clay glasses.',
+      'Garnish with extra roasted cumin powder and mint leaves. Serve chilled after lunch for instant digestion relief.'
+    ],
+    image: 'https://falh4wp7xhmztgpi.public.blob.vercel-storage.com/IMG_2845.PNG',
+    tip: 'Jeera contains cuminaldehyde which stimulates salivary glands and digestive enzymes, preventing acidity after heavy meals.'
   }
 ];
 
@@ -656,7 +746,7 @@ export const TESTIMONIALS: Testimonial[] = [
     id: '3',
     name: 'K. Rajender Prasad',
     role: 'Sustainable Farmer Partner, Nizamabad',
-    comment: 'Shravan Kumar and Tharun are true friends of farmers. They buy directly from us, pay fair wages instantly, and provide soil test inputs. Because they do not ask us to rush harvests, we produce high-grade organic crops.',
+    comment: 'Shravan Kumar and KT Reddy are true friends of farmers. They buy directly from us, pay fair wages instantly, and provide soil test inputs. Because they do not ask us to rush harvests, we produce high-grade organic crops.',
     rating: 5,
     date: 'April 2026'
   }

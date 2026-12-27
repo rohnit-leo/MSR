@@ -189,3 +189,71 @@ export async function deleteEnquiryFromFirestore(enquiryId: string) {
     throw error;
   }
 }
+
+// ==========================================
+// CATEGORIES PERSISTENCE
+// ==========================================
+
+export function subscribeToCategories(onUpdate: (categories: { id: string; name: string }[]) => void) {
+  const categoriesCollection = collection(db, 'categories');
+  return onSnapshot(categoriesCollection, (snapshot) => {
+    const categoriesList: { id: string; name: string }[] = [];
+    snapshot.forEach((docSnap) => {
+      categoriesList.push({ id: docSnap.id, name: docSnap.data().name });
+    });
+
+    if (categoriesList.length === 0) {
+      // Seed default categories if database is empty
+      const defaultCategories = ['Spices', 'Masalas'];
+      defaultCategories.forEach(async (catName) => {
+        try {
+          const catId = catName.toLowerCase().replace(/\s+/g, '-');
+          await setDoc(doc(db, 'categories', catId), { name: catName, createdAt: new Date().toISOString() });
+        } catch (err) {
+          console.error("Error seeding default category:", err);
+        }
+      });
+    } else {
+      onUpdate(categoriesList);
+    }
+  }, (error) => {
+    console.error("Error subscribing to categories:", error);
+  });
+}
+
+export async function addCategoryToFirestore(name: string) {
+  try {
+    const catId = name.toLowerCase().trim().replace(/[^a-z0-9]/g, '-');
+    const catRef = doc(db, 'categories', catId || 'cat-' + Date.now());
+    await setDoc(catRef, {
+      name: name.trim(),
+      createdAt: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error("Error adding category to Firestore:", error);
+    throw error;
+  }
+}
+
+export async function updateCategoryInFirestore(id: string, newName: string) {
+  try {
+    const catRef = doc(db, 'categories', id);
+    await updateDoc(catRef, {
+      name: newName.trim(),
+      updatedAt: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error("Error updating category in Firestore:", error);
+    throw error;
+  }
+}
+
+export async function deleteCategoryFromFirestore(id: string) {
+  try {
+    const catRef = doc(db, 'categories', id);
+    await deleteDoc(catRef);
+  } catch (error) {
+    console.error("Error deleting category from Firestore:", error);
+    throw error;
+  }
+}
